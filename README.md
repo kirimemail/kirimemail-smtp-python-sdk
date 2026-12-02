@@ -363,6 +363,79 @@ print(f"Available: {quota['data']['current_quota']}/{quota['data']['max_quota']}
 print(f"Usage: {quota['data']['usage_percentage']}%")
 ```
 
+#### User API Tokens
+
+Additional credentials for the authenticated user, with their own scopes and
+optional domain allowlist. The secret is returned only once, on creation or
+regeneration.
+
+```python
+from kirimemail_smtp import UserApi
+
+user_api = UserApi(client)
+
+# List tokens (secrets are never returned) -> list[UserApiToken]
+tokens = await user_api.list_api_tokens()
+for token in tokens:
+    print(token.id, token.name, token.token_prefix)
+
+# Create a scoped token limited to one domain
+created = await user_api.create_api_token(
+    name="CI deploy key",
+    scopes=["logs:read"],
+    domains=["example.com"],
+    expires_at="2027-01-01T00:00:00Z",
+)
+print("Store this secret now:", created["token"])
+
+# Replace scopes only — domains is omitted, so the allowlist is unchanged
+await user_api.update_api_token_scopes(created["data"]["id"], scopes=["logs:read", "messages:write"])
+
+# Restore unrestricted scopes and all-domains access
+await user_api.update_api_token_scopes(created["data"]["id"], scopes=None, domains=None)
+
+# Rotate the secret, keeping name, scopes, domains and expiry
+rotated = await user_api.regenerate_api_token(created["data"]["id"])
+
+# Revoke the token (the record is kept for auditing)
+await user_api.revoke_api_token(created["data"]["id"])
+```
+
+Scope semantics: omitting `scopes` grants unrestricted access, an empty list
+denies every scoped endpoint, and omitting `domains` leaves the allowlist
+unchanged. `update_api_token_scopes()` raises `ValueError` when neither `scopes`
+nor `domains` is supplied, so a silent no-op cannot happen by accident.
+
+### Domain API Keys
+
+Manage the API key configured for a domain. The secret is returned only by
+`create_api_key()`.
+
+```python
+from kirimemail_smtp import ApiKeysApi
+
+api_keys_api = ApiKeysApi(client)
+
+# Read key status -> DomainApiKey (never includes the secret)
+key = await api_keys_api.get_api_key("example.com")
+if key.has_key:
+    print("Key prefix:", key.api_key_prefix)
+    print("Can read logs:", key.has_scope("logs:read"))
+
+# Generate a key with permission scopes
+generated = await api_keys_api.create_api_key(
+    "example.com",
+    scopes=["messages:write", "logs:read"],
+)
+print("Store the secret now:", generated["api_secret"])
+
+# Replace scopes; None restores the legacy unrestricted key
+await api_keys_api.update_api_key_scopes("example.com", scopes=None)
+
+# Revoke the key
+await api_keys_api.revoke_api_key("example.com")
+```
+
 ### Webhooks API
 
 Manage webhooks for email events:
@@ -561,6 +634,17 @@ The SDK provides full coverage of the Kirim.Email SMTP API:
 
 ### User
 - `GET /api/quota` - Get user quota information
+- `GET /api/user/api-tokens` - List user API tokens
+- `POST /api/user/api-tokens` - Create user API token
+- `PUT /api/user/api-tokens/{id}/scopes` - Update token scopes/domains
+- `POST /api/user/api-tokens/{id}/regenerate` - Regenerate token secret
+- `DELETE /api/user/api-tokens/{id}` - Revoke user API token
+
+### Domain API Keys
+- `GET /api/domains/{domain}/api-key` - Get domain API key status
+- `POST /api/domains/{domain}/api-key` - Generate domain API key
+- `PUT /api/domains/{domain}/api-key/scopes` - Update domain API key scopes
+- `DELETE /api/domains/{domain}/api-key` - Revoke domain API key
 
 ### Webhooks
 - `GET /api/domains/{domain}/webhooks` - List webhooks

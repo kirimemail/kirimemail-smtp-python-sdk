@@ -2,6 +2,7 @@
 API classes for Kirim.Email SMTP SDK.
 """
 
+from .api_keys import ApiKeysApi
 from .credentials import CredentialsApi
 from .domains import DomainsApi
 from .email_validation import EmailValidationApi
@@ -20,4 +21,5 @@ __all__ = [
     "EmailValidationApi",
     "UserApi",
     "WebhooksApi",
+    "ApiKeysApi",
 ]

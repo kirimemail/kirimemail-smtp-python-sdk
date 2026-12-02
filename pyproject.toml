@@ -7,7 +7,7 @@ packages = ["src/kirimemail_smtp"]
 
 [project]
 name = "kirimemail-smtp-sdk"
-version = "1.5.0"
+version = "1.6.0"
 description = "Python SDK for Kirim.Email SMTP API"
 authors = [{name = "Kirim.Email", email = "support@kirim.email"}]
 license = {text = "MIT"}
@@ -101,6 +101,7 @@ ignore = [
 
 [tool.mypy]
 python_version = "3.9"
+mypy_path = "src"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
@@ -113,6 +114,21 @@ warn_unused_ignores = true
 warn_no_return = true
 warn_unreachable = true
 strict_equality = true
+
+# Type checking must also work where the runtime dependencies are not installed
+# (a lint-only job, or an editor resolving a different interpreter). When
+# pydantic is importable, mypy uses its real types; this override only silences
+# the "not installed" case so a missing environment cannot mask real errors.
+[[tool.mypy.overrides]]
+module = ["pydantic", "pydantic.*", "httpx", "httpx.*"]
+ignore_missing_imports = true
+
+# The test suite keeps fixtures untyped, like the existing tests, so the strict
+# signature rules apply to the library only.
+[[tool.mypy.overrides]]
+module = ["tests", "tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
 
 [tool.coverage.run]
 source = ["src/kirimemail_smtp"]

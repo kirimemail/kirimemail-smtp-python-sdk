@@ -4,6 +4,7 @@ Kirim.Email SMTP Python SDK
 A modern, type-safe Python client for Kirim.Email SMTP API.
 """
 
+from .api.api_keys import ApiKeysApi
 from .api.credentials import CredentialsApi
 from .api.domains import DomainsApi
 from .api.email_validation import EmailValidationApi
@@ -35,6 +36,7 @@ __all__ = [
     "EmailValidationApi",
     "UserApi",
     "WebhooksApi",
+    "ApiKeysApi",
     "ApiException",
     "AuthenticationException",
     "ValidationException",
