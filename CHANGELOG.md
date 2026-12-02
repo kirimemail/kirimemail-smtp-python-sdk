@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-02
+
+### Added
+- `ApiKeysApi` for domain API keys: `get_api_key()`, `create_api_key()`, `update_api_key_scopes()`, `revoke_api_key()`
+- User API token management on `UserApi`: `list_api_tokens()`, `create_api_token()`, `update_api_token_scopes()`, `regenerate_api_token()`, `revoke_api_token()`
+- `DomainApiKey` and `UserApiToken` models with `has_scope()` / `allows_domain()` helpers
+- Permission scope support (`messages:write`, `logs:read`) with `available_scopes` discovery
+- Domain allowlists and expiry timestamps for user API tokens
+- Tests for `ApiKeysApi` and the `UserApi` token methods
+
+### Changed
+- DNS verification responses now include optional `a` and `dmarc` records; MX validation is optional
+- DNS verification endpoints may return `503` when the DNS lookup temporarily fails
+- Adding a domain may return `409 DomainConflict`
+
+### Note
+- `update_api_token_scopes()` raises `ValueError` when neither `scopes` nor `domains` is
+  supplied, so an empty body cannot silently leave a token unchanged
+
 ## [1.3.0] - 2026-03-29
 
 ### Added
