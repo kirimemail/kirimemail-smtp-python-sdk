@@ -14,6 +14,7 @@ class DomainApiKey(BaseModel):
     The secret itself is only ever returned when the key is generated; this
     model exposes the prefix so an existing key can be identified.
     """
+
     has_key: bool = Field(False, description="Whether a domain API key is configured")
     api_key_prefix: Optional[str] = Field(
         None, description="First 8 characters of the API key, for identification only"
@@ -48,4 +49,5 @@ class DomainApiKey(BaseModel):
 
     class Config:
         """Pydantic configuration."""
+
         populate_by_name = True

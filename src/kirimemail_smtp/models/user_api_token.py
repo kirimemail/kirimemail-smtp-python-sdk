@@ -14,9 +14,12 @@ class UserApiToken(BaseModel):
     The secret is only ever returned when the token is created or regenerated;
     this model exposes the prefix so an existing token can be identified.
     """
+
     id: int = Field(..., description="Token ID")
     name: str = Field(..., description="Human-readable token name")
-    token_prefix: str = Field("", description="First characters of the token, for identification only")
+    token_prefix: str = Field(
+        "", description="First characters of the token, for identification only"
+    )
     scopes: Optional[list[str]] = Field(
         None, description="Assigned permission scopes; None means unrestricted"
     )
@@ -26,10 +29,16 @@ class UserApiToken(BaseModel):
     full_domain_access: bool = Field(
         False, description="True when the token may access all domains"
     )
-    full_access: bool = Field(False, description="True when the token has unrestricted access")
+    full_access: bool = Field(
+        False, description="True when the token has unrestricted access"
+    )
     is_active: bool = Field(True, description="Whether the token is active")
-    expires_at: Optional[str] = Field(None, description="Optional expiry timestamp (ISO 8601)")
-    last_used_at: Optional[str] = Field(None, description="Last time the token was used (ISO 8601)")
+    expires_at: Optional[str] = Field(
+        None, description="Optional expiry timestamp (ISO 8601)"
+    )
+    last_used_at: Optional[str] = Field(
+        None, description="Last time the token was used (ISO 8601)"
+    )
     available_scopes: list[str] = Field(
         default_factory=list, description="Every scope that can be assigned"
     )
@@ -67,4 +76,5 @@ class UserApiToken(BaseModel):
 
     class Config:
         """Pydantic configuration."""
+
         populate_by_name = True

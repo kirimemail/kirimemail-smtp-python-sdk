@@ -121,7 +121,9 @@ class TestApiKeysApi:
         assert result["api_scopes"] is None
 
     @pytest.mark.asyncio
-    async def test_update_api_key_scopes_sends_empty_list_to_deny(self, mock_smtp_client):
+    async def test_update_api_key_scopes_sends_empty_list_to_deny(
+        self, mock_smtp_client
+    ):
         """Test that an empty list denies every scoped endpoint."""
         mock_smtp_client.put.return_value = {
             "success": True,
@@ -139,7 +141,9 @@ class TestApiKeysApi:
         assert result["api_scopes"] == []
 
     @pytest.mark.asyncio
-    async def test_update_api_key_scopes_null_restores_unrestricted(self, mock_smtp_client):
+    async def test_update_api_key_scopes_null_restores_unrestricted(
+        self, mock_smtp_client
+    ):
         """Test that None restores the legacy unrestricted key."""
         mock_smtp_client.put.return_value = {
             "success": True,
