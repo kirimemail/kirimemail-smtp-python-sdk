@@ -178,6 +178,13 @@ await domains_api.setup_tracklink("example.com", "track.example.com")
 
 # Verify tracking domain
 result = await domains_api.verify_tracklink("example.com")
+
+# ed25519 DKIM: read status, then generate the keypair
+status = await domains_api.get_ed25519_status("example.com")
+if not status["data"]["configured"]:
+    keys = await domains_api.generate_ed25519_keys("example.com")
+    # Publish keys["data"]["record"] as a TXT record at
+    # {keys["data"]["selector"]}._domainkey.example.com, then verify.
 ```
 
 ### Credentials API

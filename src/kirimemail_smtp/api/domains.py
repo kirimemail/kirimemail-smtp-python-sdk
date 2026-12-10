@@ -182,6 +182,32 @@ class DomainsApi:
         """
         return await self.client.post(f"/api/domains/{domain}/verify-tracklink")
 
+    async def get_ed25519_status(self, domain: str) -> dict[str, Any]:
+        """
+        Read the ed25519 DKIM status of a domain.
+
+        Args:
+            domain: Domain name
+
+        Returns:
+            Status response with ``configured``, ``selector`` and ``record``
+        """
+        return await self.client.get(f"/api/domains/{domain}/ed25519")
+
+    async def generate_ed25519_keys(self, domain: str) -> dict[str, Any]:
+        """
+        Generate (or return the existing) ed25519 DKIM keypair for a domain.
+
+        Publish the returned TXT record, then run verification.
+
+        Args:
+            domain: Domain name
+
+        Returns:
+            Keypair response with ``selector`` and ``record``
+        """
+        return await self.client.post(f"/api/domains/{domain}/ed25519")
+
     async def delete_auth_domain(self, domain: str) -> None:
         """
         Delete authentication domain.
