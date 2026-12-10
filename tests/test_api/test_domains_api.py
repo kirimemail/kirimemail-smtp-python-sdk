@@ -240,3 +240,68 @@ class TestDomainsApi:
         assert result["success"] is True
         mock_smtp_client.post.assert_called_once_with(f"/api/domains/{domain_name}/verify-tracklink")
     
+    @pytest.mark.asyncio
+    async def test_get_ed25519_status(self, mock_smtp_client):
+        """Test reading the ed25519 DKIM status."""
+        domain_name = "example.com"
+        mock_response = {
+            "success": True,
+            "data": {
+                "configured": True,
+                "selector": "trx_ke-ed25519",
+                "record": "v=DKIM1; k=ed25519; p=abc"
+            }
+        }
+
+        mock_smtp_client.get.return_value = mock_response
+
+        api = DomainsApi(mock_smtp_client)
+        result = await api.get_ed25519_status(domain_name)
+
+        assert result["data"]["configured"] is True
+        assert result["data"]["selector"] == "trx_ke-ed25519"
+        mock_smtp_client.get.assert_called_once_with(f"/api/domains/{domain_name}/ed25519")
+
+    @pytest.mark.asyncio
+    async def test_get_ed25519_status_unconfigured(self, mock_smtp_client):
+        """Test reading ed25519 status for a domain without a keypair."""
+        domain_name = "example.com"
+        mock_response = {
+            "success": True,
+            "data": {
+                "configured": False,
+                "selector": None,
+                "record": None
+            }
+        }
+
+        mock_smtp_client.get.return_value = mock_response
+
+        api = DomainsApi(mock_smtp_client)
+        result = await api.get_ed25519_status(domain_name)
+
+        assert result["data"]["configured"] is False
+        assert result["data"]["selector"] is None
+
+    @pytest.mark.asyncio
+    async def test_generate_ed25519_keys(self, mock_smtp_client):
+        """Test generating ed25519 DKIM keys."""
+        domain_name = "example.com"
+        mock_response = {
+            "success": True,
+            "message": "ed25519 DKIM key ready.",
+            "data": {
+                "selector": "trx_ke-ed25519",
+                "record": "v=DKIM1; k=ed25519; p=abc"
+            }
+        }
+
+        mock_smtp_client.post.return_value = mock_response
+
+        api = DomainsApi(mock_smtp_client)
+        result = await api.generate_ed25519_keys(domain_name)
+
+        assert result["message"] == "ed25519 DKIM key ready."
+        assert result["data"]["record"] == "v=DKIM1; k=ed25519; p=abc"
+        mock_smtp_client.post.assert_called_once_with(f"/api/domains/{domain_name}/ed25519")
+
