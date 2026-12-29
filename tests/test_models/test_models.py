@@ -2,19 +2,21 @@
 Tests for Pydantic models.
 """
 
-import pytest
 from datetime import datetime
+
+import pytest
 from pydantic import ValidationError
 
 from kirimemail_smtp.models import (
     Credential,
     Domain,
-    EmailValidationResult,
     EmailValidationBatchResult,
+    EmailValidationResult,
     LogEntry,
     MessageRecipient,
     Pagination,
     Quota,
+    QuotaWindow,
     SendMessageResponse,
     SendTemplateMessageResponse,
     Suppression,
@@ -33,7 +35,7 @@ class TestCredential:
             "username": "test@example.com",
             "domain": "example.com",
             "created_at": 1672531200,
-            "modified_at": 1672531200
+            "modified_at": 1672531200,
         }
 
         credential = Credential(**data)
@@ -67,7 +69,7 @@ class TestDomain:
             "spf_record": "v=spf1 mx include:spf.kirim.email ~all",
             "created_at": 1672531200,
             "modified_at": 1672531200,
-            "dkim_key_length": 2048
+            "dkim_key_length": 2048,
         }
 
         domain = Domain(**data)
@@ -102,7 +104,7 @@ class TestDomain:
             "auth_domain_is_verified": False,
             "spf_record": None,
             "created_at": 1672531200,
-            "modified_at": 1672531200
+            "modified_at": 1672531200,
         }
 
         domain = Domain(**data)
@@ -127,7 +129,7 @@ class TestEmailValidationResult:
             "cached": False,
             "validated_at": "2023-01-01T12:00:00Z",
             "is_spamtrap": False,
-            "spamtrap_score": 0.1
+            "spamtrap_score": 0.1,
         }
 
         result = EmailValidationResult(**data)
@@ -150,7 +152,7 @@ class TestEmailValidationResult:
             "cached": True,
             "validated_at": "2023-01-01T12:00:00Z",
             "is_spamtrap": True,
-            "spamtrap_score": 0.9
+            "spamtrap_score": 0.9,
         }
 
         result = EmailValidationResult(**data)
@@ -176,7 +178,7 @@ class TestEmailValidationBatchResult:
                     "cached": False,
                     "validated_at": "2023-01-01T12:00:00Z",
                     "is_spamtrap": False,
-                    "spamtrap_score": 0.1
+                    "spamtrap_score": 0.1,
                 },
                 {
                     "email": "user2@example.com",
@@ -186,16 +188,16 @@ class TestEmailValidationBatchResult:
                     "cached": True,
                     "validated_at": "2023-01-01T12:00:00Z",
                     "is_spamtrap": False,
-                    "spamtrap_score": 0.0
-                }
+                    "spamtrap_score": 0.0,
+                },
             ],
             "summary": {
                 "total": 2,
                 "valid": 1,
                 "invalid": 1,
                 "cached": 1,
-                "validated": 1
-            }
+                "validated": 1,
+            },
         }
 
         result = EmailValidationBatchResult(**data)
@@ -222,7 +224,7 @@ class TestWebhook:
             "url": "https://example.com/webhook",
             "is_deleted": False,
             "created_at": 1672531200,
-            "modified_at": 1672531200
+            "modified_at": 1672531200,
         }
 
         webhook = Webhook(**data)
@@ -246,7 +248,7 @@ class TestWebhook:
             "url": "https://example.com/webhook",
             "is_deleted": False,
             "created_at": 1672531200,
-            "modified_at": 1672531200
+            "modified_at": 1672531200,
         }
 
         webhook = Webhook(**data)
@@ -259,11 +261,7 @@ class TestQuota:
 
     def test_quota_creation(self):
         """Test creating a valid quota."""
-        data = {
-            "current_quota": 50000,
-            "max_quota": 100000,
-            "usage_percentage": 50.0
-        }
+        data = {"current_quota": 50000, "max_quota": 100000, "usage_percentage": 50.0}
 
         quota = Quota(**data)
 
@@ -275,17 +273,34 @@ class TestQuota:
 
     def test_quota_full(self):
         """Test quota when full."""
-        data = {
-            "current_quota": 0,
-            "max_quota": 100000,
-            "usage_percentage": 100.0
-        }
+        data = {"current_quota": 0, "max_quota": 100000, "usage_percentage": 100.0}
 
         quota = Quota(**data)
 
         assert quota.remaining == 0
         assert quota.usage == 100000
         assert quota.usage_percentage == 100.0
+
+    def test_quota_allowance_fields(self):
+        """Test allowance billing window fields."""
+        quota = Quota(
+            current_quota=850,
+            max_quota=1000,
+            usage_percentage=15.0,
+            billing_mode="allowance",
+            configured=True,
+            hourly=QuotaWindow(
+                limit=100, used=10, remaining=None, reset_at="2026-01-01T00:00:00Z"
+            ),
+            daily=QuotaWindow(
+                limit=1000, used=100, remaining=900, reset_at="2026-01-02T00:00:00Z"
+            ),
+        )
+
+        assert quota.billing_mode == "allowance"
+        assert quota.configured is True
+        assert quota.hourly is not None and quota.hourly.remaining is None
+        assert quota.daily is not None and quota.daily.remaining == 900
 
 
 class TestLogEntry:
@@ -299,7 +314,7 @@ class TestLogEntry:
             "event_type": "sent",
             "recipient": "user@example.com",
             "response_message": "250 OK",
-            "created_at": datetime(2023, 1, 1, 0, 0, 0)
+            "created_at": datetime(2023, 1, 1, 0, 0, 0),
         }
 
         log_entry = LogEntry(**data)
@@ -316,7 +331,7 @@ class TestLogEntry:
             id="log-123",
             message_id="msg-123",
             event_type="delivered",
-            created_at=datetime(2023, 1, 1, 0, 0, 0)
+            created_at=datetime(2023, 1, 1, 0, 0, 0),
         )
 
         assert log_entry.id == "log-123"
@@ -331,12 +346,7 @@ class TestPagination:
 
     def test_pagination_creation(self):
         """Test creating a valid pagination."""
-        data = {
-            "total": 100,
-            "page": 1,
-            "limit": 10,
-            "offset": 0
-        }
+        data = {"total": 100, "page": 1, "limit": 10, "offset": 0}
 
         pagination = Pagination(**data)
 
@@ -390,7 +400,7 @@ class TestSuppression:
             "tags": "marketing",
             "description": "Hard bounce",
             "source": "smtp",
-            "created_at": 1672531200
+            "created_at": 1672531200,
         }
 
         suppression = Suppression(**data)
@@ -413,7 +423,7 @@ class TestSuppression:
             "tags": None,
             "description": None,
             "source": None,
-            "created_at": 1672531200
+            "created_at": 1672531200,
         }
 
         suppression = Suppression(**data)
@@ -432,7 +442,7 @@ class TestSuppression:
             "recipient_type": "domain",
             "recipient": "example.com",
             "description": "Trusted domain",
-            "created_at": 1672531200
+            "created_at": 1672531200,
         }
 
         suppression = Suppression(**data)
@@ -449,7 +459,7 @@ class TestSuppression:
                 type="invalid_type",
                 recipient_type="email",
                 recipient="user@example.com",
-                created_at=1672531200
+                created_at=1672531200,
             )
 
     def test_suppression_invalid_recipient_type(self):
@@ -460,7 +470,7 @@ class TestSuppression:
                 type="bounce",
                 recipient_type="invalid",
                 recipient="user@example.com",
-                created_at=1672531200
+                created_at=1672531200,
             )
 
 
@@ -473,8 +483,14 @@ class TestSendMessageResponse:
             "success": True,
             "message": "Email send jobs dispatched for 2 recipient(s)",
             "messages": [
-                {"to": "user1@example.com", "message_guid": "0193f3c4-aaaa-bbbb-cccc-000000000001"},
-                {"to": "user2@example.com", "message_guid": "0193f3c4-aaaa-bbbb-cccc-000000000002"},
+                {
+                    "to": "user1@example.com",
+                    "message_guid": "0193f3c4-aaaa-bbbb-cccc-000000000001",
+                },
+                {
+                    "to": "user2@example.com",
+                    "message_guid": "0193f3c4-aaaa-bbbb-cccc-000000000002",
+                },
             ],
         }
 
@@ -484,7 +500,9 @@ class TestSendMessageResponse:
         assert response.messages is not None
         assert len(response.messages) == 2
         assert response.messages[0].to == "user1@example.com"
-        assert response.messages[0].message_guid == "0193f3c4-aaaa-bbbb-cccc-000000000001"
+        assert (
+            response.messages[0].message_guid == "0193f3c4-aaaa-bbbb-cccc-000000000001"
+        )
 
     def test_send_message_response_without_messages(self):
         """Test send response stays valid when messages is omitted."""
@@ -501,7 +519,10 @@ class TestSendMessageResponse:
             "template_guid": "550e8400-e29b-41d4-a716-446655440000",
             "template_name": "Welcome Email",
             "messages": [
-                {"to": "user@example.com", "message_guid": "0193f3c4-aaaa-bbbb-cccc-000000000003"},
+                {
+                    "to": "user@example.com",
+                    "message_guid": "0193f3c4-aaaa-bbbb-cccc-000000000003",
+                },
             ],
         }
 
@@ -513,4 +534,6 @@ class TestSendMessageResponse:
         assert response.messages is not None
         assert len(response.messages) == 1
         assert isinstance(response.messages[0], MessageRecipient)
-        assert response.messages[0].message_guid == "0193f3c4-aaaa-bbbb-cccc-000000000003"
+        assert (
+            response.messages[0].message_guid == "0193f3c4-aaaa-bbbb-cccc-000000000003"
+        )

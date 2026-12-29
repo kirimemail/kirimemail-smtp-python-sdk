@@ -185,6 +185,12 @@ if not status["data"]["configured"]:
     keys = await domains_api.generate_ed25519_keys("example.com")
     # Publish keys["data"]["record"] as a TXT record at
     # {keys["data"]["selector"]}._domainkey.example.com, then verify.
+
+# Rotate the primary RSA DKIM key (optional key length)
+rotated = await domains_api.regenerate_dkim_key("example.com", dkim_key_length=2048)
+
+# Rotate the ownership verification code
+code = await domains_api.regenerate_verification_code("example.com")
 ```
 
 ### Credentials API
