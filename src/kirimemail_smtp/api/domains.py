@@ -208,6 +208,53 @@ class DomainsApi:
         """
         return await self.client.post(f"/api/domains/{domain}/ed25519")
 
+    async def regenerate_dkim_key(
+        self,
+        domain: str,
+        dkim_key_length: Optional[int] = None,
+    ) -> dict[str, Any]:
+        """
+        Rotate the primary RSA DKIM keypair for a domain.
+
+        Signing switches to the new key immediately; verify DNS again after
+        publishing the returned TXT record.
+
+        Args:
+            domain: Domain name
+            dkim_key_length: Optional key length (1024 or 2048)
+
+        Returns:
+            Key rotation response with ``domain``, ``selector``, ``dns_record``
+            and ``key_length``
+        """
+        if dkim_key_length is not None and dkim_key_length not in [1024, 2048]:
+            raise ApiException("DKIM key length must be 1024 or 2048")
+
+        data = {}
+        if dkim_key_length is not None:
+            data["dkim_key_length"] = dkim_key_length
+
+        return await self.client.post(
+            f"/api/domains/{domain}/rsa/generate",
+            data=data,
+        )
+
+    async def regenerate_verification_code(self, domain: str) -> dict[str, Any]:
+        """
+        Rotate the domain ownership verification code.
+
+        Publish the new code at ``_kirimemail.<domain>`` and verify again.
+
+        Args:
+            domain: Domain name
+
+        Returns:
+            Rotation response with ``domain`` and ``verification_code``
+        """
+        return await self.client.post(
+            f"/api/domains/{domain}/verification-code/generate"
+        )
+
     async def delete_auth_domain(self, domain: str) -> None:
         """
         Delete authentication domain.

@@ -10,7 +10,7 @@ from .email_validation_result import EmailValidationResult
 from .log_entry import LogEntry
 from .message import MessageRecipient, SendMessageResponse, SendTemplateMessageResponse
 from .pagination import Pagination
-from .quota import Quota
+from .quota import Quota, QuotaWindow
 from .suppression import Suppression
 from .user_api_token import UserApiToken
 from .webhook import Webhook
@@ -27,6 +27,7 @@ __all__ = [
     "SendMessageResponse",
     "SendTemplateMessageResponse",
     "Quota",
+    "QuotaWindow",
     "Suppression",
     "UserApiToken",
     "Webhook",
